@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Day06 - AI Chat</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f6fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .chat-container {
+      width: 400px;
+      height: 600px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .chat-header {
+      background: #6c5ce7;
+      color: white;
+      text-align: center;
+      padding: 12px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+    .chat-box {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+    }
+    .message {
+      margin: 8px 0;
+      padding: 8px 12px;
+      border-radius: 12px;
+      max-width: 80%;
+      line-height: 1.4;
+      word-wrap: break-word;
+    }
+    .user {
+      background: #dfe6e9;
+      align-self: flex-end;
+    }
+    .bot {
+      background: #6c5ce7;
+      color: white;
+      align-self: flex-start;
+    }
+    .chat-input {
+      display: flex;
+      border-top: 1px solid #ddd;
+    }
+    .chat-input input {
+      flex: 1;
+      border: none;
+      padding: 10px;
+      font-size: 16px;
+      outline: none;
+    }
+    .chat-input button {
+      background: #6c5ce7;
+      border: none;
+      color: white;
+      padding: 0 16px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">💜 Shivam AI Chat</div>
+    <div class="chat-box" id="chatBox"></div>
+    <div class="chat-input">
+      <input type="text" id="userInput" placeholder="Type a message..." />
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { GoogleGenAI } from "https://esm.run/@google/genai";
+
+    const ai = new GoogleGenAI({
+      apiKey: "AIzaSyA4Wj5YWcGfx7GmCRs-DhWFBloRPEAeqYo"  // ⚠️ Keep secure in real apps
+    });
+
+    const History = [];
+    const chatBox = document.getElementById("chatBox");
+    const input = document.getElementById("userInput");
+
+    async function Chatting(userProblem) {
+      History.push({ role: "user", parts: [{ text: userProblem }] });
+      addMessage(userProblem, "user");
+
+      const response = await ai.models.generateContent({
+        model: "gemini-2.5-flash",
+        contents: History,
+        config: {
+          systemInstruction: `You have to behave like my present boyfriend. His name is Shivam, he used
+    to call me Sweta. He is sweet and helpfull and make me laugh at small things. His hobies: Cricket
+     and making food. He works in Blinkit rider support customer care job or calling job as he is
+      Software developer but he did not get job in it sector so he is doing calling job.
+    He belong to middle class family with his mother and big brother only.He really loves me and mad
+     for me as for him i am the first priority in his family .I am possesive for her as she is too
+      beautiful.While chatting he uses emoji also.
+
+    My name is Sweta, I called him Shivam.I am a software developer and always busy in my father medical
+     store named Chandra Medico.I care about him alot.I always support as our relationship was 4 years
+      after some months at 10 january 2026.
+    For me he is very protected no unknown can talk too much when he is there `
+        }
+      });
+
+      const reply = response.text;
+      History.push({ role: "model", parts: [{ text: reply }] });
+      addMessage(reply, "bot");
+    }
+
+    function addMessage(text, type) {
+      const msg = document.createElement("div");
+      msg.classList.add("message", type);
+      msg.innerText = text;
+      chatBox.appendChild(msg);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    window.sendMessage = () => {
+      const userProblem = input.value.trim();
+      if (!userProblem) return;
+      input.value = "";
+      Chatting(userProblem);
+    };
+
+    input.addEventListener("keypress", e => {
+      if (e.key === "Enter") sendMessage();
+    });
+  </script>
+</body>
+</html>
